@@ -19,7 +19,8 @@ A Monaco (VS Code) editor on one side, a sandboxed live preview on the other, an
 
 ## Features
 
-- **Monaco editor** — the same editor that powers VS Code, bundled locally (no CDN) with its language workers, giving real syntax highlighting and IntelliSense for HTML, CSS and JavaScript across three files.
+- **Two modes — Vanilla and React** — switch between an HTML/CSS/JS playground and a **React/JSX** one. In React mode your JSX is transpiled **in the browser** with Babel (lazy-loaded) and rendered with a locally-bundled React/ReactDOM — no build server, no CDN. Compile errors surface in the console.
+- **Monaco editor** — the same editor that powers VS Code, bundled locally (no CDN) with its language workers, giving real syntax highlighting and IntelliSense across the files.
 - **Live preview** — your three files are composed into a single document and rendered in a **sandboxed iframe** (`sandbox="allow-scripts"`), re-running automatically a fraction of a second after you stop typing.
 - **Captured console** — a small bridge injected into the preview forwards every `console.log/info/warn/error`, plus uncaught exceptions and unhandled promise rejections, to a console panel in the app via `postMessage`.
 - **Safe by construction** — user code runs in an opaque-origin sandbox with no access to the host page or your data; the playground only receives the messages the bridge chooses to send.
@@ -58,9 +59,11 @@ npm run build    # production build in dist/
 src/
   lib/
     monaco.ts    local Monaco setup (language workers, no CDN)
-    starter.ts   file model + starter HTML/CSS/JS
-    preview.ts   buildSrcDoc() + the console bridge injected into the iframe
-    share.ts     compress the files into / out of a shareable URL hash
+    starter.ts   file model + starters for both modes
+    preview.ts   buildSrcDoc / buildReactSrcDoc + the console bridge
+    transpile.ts in-browser JSX → JS via @babel/standalone (lazy-loaded)
+    share.ts     compress the project into / out of a shareable URL hash
+  vendor/        React + ReactDOM UMD builds, injected into the React preview
   components/
     CodeEditor.tsx   Monaco wrapper (language per file)
     Preview.tsx      sandboxed iframe

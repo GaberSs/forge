@@ -1,4 +1,6 @@
-import type { Files } from '@/lib/starter';
+import reactUMD from '@/vendor/react.umd.js?raw';
+import reactDOMUMD from '@/vendor/react-dom.umd.js?raw';
+import type { FileMap } from '@/lib/starter';
 
 /**
  * Script injected into the preview iframe. It forwards console output and
@@ -27,7 +29,7 @@ const CONSOLE_BRIDGE = `
 })();
 `;
 
-export function buildSrcDoc(files: Files): string {
+export function buildSrcDoc(files: FileMap): string {
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -40,6 +42,27 @@ ${files.html}
 <script>${CONSOLE_BRIDGE}</script>
 <script>
 try { ${files.js} } catch (err) { console.error(err && err.message ? err.message : err); }
+</script>
+</body>
+</html>`;
+}
+
+/** React preview: inject React/ReactDOM (UMD) + the already-transpiled user code. */
+export function buildReactSrcDoc(css: string, transpiledJs: string): string {
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>${css}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>${reactUMD}</script>
+<script>${reactDOMUMD}</script>
+<script>${CONSOLE_BRIDGE}</script>
+<script>
+try { ${transpiledJs} } catch (err) { console.error(err && err.message ? err.message : err); }
 </script>
 </body>
 </html>`;

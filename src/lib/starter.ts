@@ -1,21 +1,26 @@
-export type FileKey = 'html' | 'css' | 'js';
-export type Files = Record<FileKey, string>;
+export type Mode = 'vanilla' | 'react';
 
-export const FILE_META: Record<FileKey, { label: string; language: string }> = {
-  html: { label: 'index.html', language: 'html' },
-  css: { label: 'styles.css', language: 'css' },
-  js: { label: 'script.js', language: 'javascript' },
+export interface FileDef {
+  key: string;
+  label: string;
+  language: string;
+}
+
+export type FileMap = Record<string, string>;
+
+export const MODE_FILES: Record<Mode, FileDef[]> = {
+  vanilla: [
+    { key: 'html', label: 'index.html', language: 'html' },
+    { key: 'css', label: 'styles.css', language: 'css' },
+    { key: 'js', label: 'script.js', language: 'javascript' },
+  ],
+  react: [
+    { key: 'jsx', label: 'App.jsx', language: 'javascript' },
+    { key: 'css', label: 'styles.css', language: 'css' },
+  ],
 };
 
-export const STARTER: Files = {
-  html: `<main class="card">
-  <p class="eyebrow">Forge</p>
-  <h1 id="clock">--:--:--</h1>
-  <p class="sub">Edite o código — o preview atualiza sozinho.</p>
-  <canvas id="stage" width="320" height="120"></canvas>
-  <button id="ping">Logar no console</button>
-</main>`,
-  css: `* { box-sizing: border-box; }
+const SHARED_CSS = `* { box-sizing: border-box; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -37,9 +42,8 @@ body {
 .eyebrow { margin: 0; letter-spacing: 0.3em; font-size: 12px; color: #818cf8; }
 h1 { margin: 6px 0 2px; font-size: 44px; font-variant-numeric: tabular-nums; }
 .sub { margin: 0 0 16px; font-size: 13px; color: #94a3b8; }
-canvas { width: 100%; border-radius: 12px; background: #0b1220; }
 button {
-  margin-top: 16px;
+  margin-top: 8px;
   padding: 10px 18px;
   border: 0;
   border-radius: 10px;
@@ -49,8 +53,20 @@ button {
   cursor: pointer;
   transition: transform 0.1s;
 }
-button:active { transform: scale(0.96); }`,
-  js: `// Relógio ao vivo
+button:active { transform: scale(0.96); }`;
+
+export const STARTERS: Record<Mode, FileMap> = {
+  vanilla: {
+    html: `<main class="card">
+  <p class="eyebrow">Forge</p>
+  <h1 id="clock">--:--:--</h1>
+  <p class="sub">Edite o código — o preview atualiza sozinho.</p>
+  <canvas id="stage" width="320" height="120"></canvas>
+  <button id="ping">Logar no console</button>
+</main>`,
+    css: SHARED_CSS + `
+canvas { width: 100%; border-radius: 12px; background: #0b1220; }`,
+    js: `// Relógio ao vivo
 const clock = document.getElementById('clock');
 setInterval(() => {
   clock.textContent = new Date().toLocaleTimeString('pt-BR');
@@ -80,4 +96,27 @@ document.getElementById('ping').addEventListener('click', () => {
 });
 
 console.info('Forge pronto. Edite e veja a mágica.');`,
+  },
+  react: {
+    // React e ReactDOM estão disponíveis como globais — sem imports.
+    jsx: `function App() {
+  const [count, setCount] = React.useState(0);
+
+  React.useEffect(() => {
+    console.info('Componente React montado ✨');
+  }, []);
+
+  return (
+    <main className="card">
+      <p className="eyebrow">Forge · React</p>
+      <h1>{count}</h1>
+      <p className="sub">JSX transpilado no navegador, ao vivo.</p>
+      <button onClick={() => setCount((c) => c + 1)}>Incrementar</button>
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);`,
+    css: SHARED_CSS,
+  },
 };

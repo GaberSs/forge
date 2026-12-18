@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@babel/standalone": "^8.1.8",
     "@monaco-editor/react": "^4.7.0",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.94.0",
@@ -20,6 +21,7 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@types/babel__standalone": "^7.1.9",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
