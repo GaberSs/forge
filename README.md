@@ -23,6 +23,7 @@ A Monaco (VS Code) editor on one side, a sandboxed live preview on the other, an
 - **Live preview** — your three files are composed into a single document and rendered in a **sandboxed iframe** (`sandbox="allow-scripts"`), re-running automatically a fraction of a second after you stop typing.
 - **Captured console** — a small bridge injected into the preview forwards every `console.log/info/warn/error`, plus uncaught exceptions and unhandled promise rejections, to a console panel in the app via `postMessage`.
 - **Safe by construction** — user code runs in an opaque-origin sandbox with no access to the host page or your data; the playground only receives the messages the bridge chooses to send.
+- **Shareable links** — one click packs the whole playground into a URL (compressed with lz-string in the hash); open the link anywhere and the exact code loads back. No backend, no storage.
 - **Persistent** — your work is saved to `localStorage`, so a reload keeps your code; one click resets to the starter.
 
 ## How it works
@@ -59,11 +60,13 @@ src/
     monaco.ts    local Monaco setup (language workers, no CDN)
     starter.ts   file model + starter HTML/CSS/JS
     preview.ts   buildSrcDoc() + the console bridge injected into the iframe
+    share.ts     compress the files into / out of a shareable URL hash
   components/
     CodeEditor.tsx   Monaco wrapper (language per file)
     Preview.tsx      sandboxed iframe
     ConsolePanel.tsx forwarded logs and errors
-  App.tsx            tabs, debounced auto-run, console collection, persistence
+    ShareModal.tsx   the shareable link
+  App.tsx            tabs, debounced auto-run, console collection, share, persistence
 ```
 
 ## License

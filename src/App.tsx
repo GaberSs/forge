@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { RotateCcw, Zap } from 'lucide-react';
+import { RotateCcw, Share2, Zap } from 'lucide-react';
 import { FILE_META, STARTER, type FileKey, type Files } from '@/lib/starter';
 import { buildSrcDoc, type ConsoleEntry } from '@/lib/preview';
+import { readSharedFiles, shareUrl } from '@/lib/share';
 import { CodeEditor } from '@/components/CodeEditor';
 import { Preview } from '@/components/Preview';
 import { ConsolePanel } from '@/components/ConsolePanel';
+import { ShareModal } from '@/components/ShareModal';
 
 const STORAGE_KEY = 'forge-files';
 const FILE_KEYS: FileKey[] = ['html', 'css', 'js'];
 
 function loadFiles(): Files {
+  const shared = readSharedFiles();
+  if (shared) return shared;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -27,6 +31,7 @@ export default function App() {
   const [active, setActive] = useState<FileKey>('html');
   const [srcDoc, setSrcDoc] = useState('');
   const [entries, setEntries] = useState<ConsoleEntry[]>([]);
+  const [shareLink, setShareLink] = useState<string | null>(null);
   const counter = useRef(0);
 
   // Debounced auto-run: rebuild the preview and clear the console when code changes.
@@ -75,14 +80,24 @@ export default function App() {
             <p className="text-xs text-muted-foreground">Playground de código com preview ao vivo</p>
           </div>
         </div>
-        <button
-          onClick={reset}
-          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <RotateCcw className="size-3.5" />
-          Resetar
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShareLink(shareUrl(files))}
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <Share2 className="size-3.5" />
+            Compartilhar
+          </button>
+          <button
+            onClick={reset}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <RotateCcw className="size-3.5" />
+            Resetar
+          </button>
+        </div>
       </header>
+      {shareLink !== null && <ShareModal url={shareLink} onClose={() => setShareLink(null)} />}
 
       <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
         {/* Editor */}
